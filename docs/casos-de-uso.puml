@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+
+actor "Membro da Equipe" as membro
+
+rectangle "TechFlow Task Manager" {
+  usecase "Cadastrar tarefa" as UC1
+  usecase "Listar tarefas" as UC2
+  usecase "Editar tarefa" as UC3
+  usecase "Excluir tarefa" as UC4
+  usecase "Alterar status da tarefa" as UC5
+  usecase "Visualizar contador por status" as UC6
+  usecase "Validar dados da tarefa" as UC7
+}
+
+membro --> UC1
+membro --> UC2
+membro --> UC3
+membro --> UC4
+membro --> UC5
+membro --> UC6
+
+UC1 ..> UC7 : <<include>>
+UC3 ..> UC7 : <<include>>
+@enduml
