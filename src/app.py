@@ -2,7 +2,7 @@
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from models import Tarefa
+from models import StatusTarefa, Tarefa
 from repository import TarefaRepository
 
 
@@ -11,9 +11,17 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
     app = Flask(__name__)
     repositorio = TarefaRepository(caminho_banco)
 
+    def dados_da_pagina():
+        """Reúne o que a página inicial precisa exibir."""
+        return {
+            "tarefas": repositorio.listar(),
+            "contagem": repositorio.contar_por_status(),
+            "opcoes": list(StatusTarefa),
+        }
+
     @app.get("/")
     def listar():
-        return render_template("index.html", tarefas=repositorio.listar())
+        return render_template("index.html", **dados_da_pagina())
 
     @app.post("/tarefas")
     def cadastrar():
@@ -27,7 +35,7 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
             # Reexibe a página com a mensagem de validação
             return render_template(
                 "index.html",
-                tarefas=repositorio.listar(),
+                **dados_da_pagina(),
                 erro=str(erro),
             ), 400
         return redirect(url_for("listar"))
@@ -55,6 +63,18 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
         if repositorio.buscar_por_id(id) is None:
             abort(404)
         repositorio.excluir(id)
+        return redirect(url_for("listar"))
+
+    @app.post("/tarefas/<int:id>/status")
+    def mudar_status(id):
+        tarefa = repositorio.buscar_por_id(id)
+        if tarefa is None:
+            abort(404)
+        nome = request.form.get("status", "")
+        if nome not in StatusTarefa.__members__:
+            abort(400)
+        tarefa.alterar_status(StatusTarefa[nome])
+        repositorio.atualizar(tarefa)
         return redirect(url_for("listar"))
 
     return app

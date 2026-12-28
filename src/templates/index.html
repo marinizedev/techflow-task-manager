@@ -24,12 +24,27 @@
     <button type="submit">Cadastrar</button>
   </form>
 
+  <h2>Desempenho da equipe</h2>
+  <p>
+    {% for status, total in contagem.items() %}
+      <strong>{{ status.value }}:</strong> {{ total }}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+
   <h2>Tarefas</h2>
   <ul>
     {% for tarefa in tarefas %}
       <li>
         <strong>{{ tarefa.titulo }}</strong> · {{ tarefa.status.value }}
         <div>{{ tarefa.descricao }}</div>
+        <form method="post" action="{{ url_for('mudar_status', id=tarefa.id) }}">
+          <select name="status" aria-label="Status">
+            {% for opcao in opcoes %}
+              <option value="{{ opcao.name }}" {% if opcao == tarefa.status %}selected{% endif %}>{{ opcao.value }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Alterar status</button>
+        </form>
         <p><a href="{{ url_for('editar', id=tarefa.id) }}">Editar</a></p>
         <form method="post" action="{{ url_for('excluir', id=tarefa.id) }}"
               onsubmit="return confirm('Excluir esta tarefa?')">
