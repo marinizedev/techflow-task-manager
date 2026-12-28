@@ -1,0 +1,30 @@
+# Integração contínua: valida a qualidade do código e roda os testes
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Verificar qualidade do código (Ruff)
+        run: ruff check src tests
+
+      - name: Rodar testes (Pytest)
+        run: pytest -v

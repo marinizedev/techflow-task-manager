@@ -16,10 +16,9 @@ class TarefaRepository:
 
     def _executar(self, sql: str, parametros: tuple = ()):
         """Executa um comando, confirma a transação e fecha a conexão."""
-        with closing(sqlite3.connect(self.caminho_banco)) as conexao:
-            with conexao:
-                cursor = conexao.execute(sql, parametros)
-                return cursor.fetchall(), cursor.lastrowid
+        with closing(sqlite3.connect(self.caminho_banco)) as conexao, conexao:
+            cursor = conexao.execute(sql, parametros)
+            return cursor.fetchall(), cursor.lastrowid
 
     def _criar_tabela(self) -> None:
         self._executar(

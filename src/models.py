@@ -3,7 +3,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 
 class StatusTarefa(Enum):
@@ -22,7 +21,7 @@ class Tarefa:
     descricao: str = ""
     status: StatusTarefa = StatusTarefa.A_FAZER
     criada_em: datetime = field(default_factory=datetime.now)
-    id: Optional[int] = None
+    id: int | None = None
 
     def validar(self) -> None:
         """Garante que a tarefa tenha um título preenchido."""
@@ -32,5 +31,5 @@ class Tarefa:
     def alterar_status(self, novo: StatusTarefa) -> None:
         """Altera o status, aceitando apenas valores de StatusTarefa."""
         if not isinstance(novo, StatusTarefa):
-            raise ValueError("Status inválido.")
+            raise TypeError("Status inválido.")
         self.status = novo
