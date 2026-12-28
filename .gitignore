@@ -6,3 +6,4 @@ instance/
 .env
 .pytest_cache/
 .ruff_cache/
+.pytest_tmp
