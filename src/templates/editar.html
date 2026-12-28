@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechFlow Task Manager</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    input, textarea, button { width: 100%; box-sizing: border-box; padding: .6rem; margin-bottom: .6rem; font: inherit; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    li { border: 1px solid #ddd; border-radius: 6px; padding: .8rem; margin-bottom: .6rem; list-style: none; }
+    ul { padding: 0; }
+    .erro { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>Editar tarefa</h1>
+
+  {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+
+  <form method="post">
+    <input name="titulo" value="{{ tarefa.titulo }}" aria-label="Título" required>
+    <textarea name="descricao" aria-label="Descrição">{{ tarefa.descricao }}</textarea>
+    <button type="submit">Salvar</button>
+  </form>
+
+  <a href="{{ url_for('listar') }}">Cancelar</a>
+</body>
+</html>
