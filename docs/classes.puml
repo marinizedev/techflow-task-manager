@@ -1,0 +1,33 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide enum methods
+
+class Tarefa {
+  - id: int
+  - titulo: str
+  - descricao: str
+  - status: StatusTarefa
+  - criada_em: datetime
+  + validar(): void
+  + alterar_status(novo: StatusTarefa): void
+}
+
+enum StatusTarefa {
+  A_FAZER
+  EM_PROGRESSO
+  CONCLUIDO
+}
+
+class TarefaRepository {
+  - caminho_banco: str
+  + criar(tarefa: Tarefa): int
+  + listar(): list<Tarefa>
+  + buscar_por_id(id: int): Tarefa
+  + atualizar(tarefa: Tarefa): void
+  + excluir(id: int): void
+  + contar_por_status(): dict
+}
+
+Tarefa --> "1" StatusTarefa : possui
+TarefaRepository ..> Tarefa : gerencia
+@enduml
