@@ -4,56 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TechFlow Task Manager</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    input, textarea, button { width: 100%; box-sizing: border-box; padding: .6rem; margin-bottom: .6rem; font: inherit; }
-    button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-    li { border: 1px solid #ddd; border-radius: 6px; padding: .8rem; margin-bottom: .6rem; list-style: none; }
-    ul { padding: 0; }
-    .erro { color: #b91c1c; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>TechFlow Task Manager</h1>
+  <header><h1>TechFlow Task Manager</h1></header>
+  <main>
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
 
-  {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+    <form class="painel" method="post" action="{{ url_for('cadastrar') }}">
+      <input name="titulo" placeholder="Título da tarefa" aria-label="Título" required>
+      <textarea name="descricao" placeholder="Descrição (opcional)" aria-label="Descrição"></textarea>
+      <button type="submit">Cadastrar</button>
+    </form>
 
-  <form method="post" action="{{ url_for('cadastrar') }}">
-    <input name="titulo" placeholder="Título da tarefa" aria-label="Título" required>
-    <textarea name="descricao" placeholder="Descrição (opcional)" aria-label="Descrição"></textarea>
-    <button type="submit">Cadastrar</button>
-  </form>
-
-  <h2>Desempenho da equipe</h2>
-  <p>
-    {% for status, total in contagem.items() %}
-      <strong>{{ status.value }}:</strong> {{ total }}{% if not loop.last %} · {% endif %}
-    {% endfor %}
-  </p>
-
-  <h2>Tarefas</h2>
-  <ul>
-    {% for tarefa in tarefas %}
-      <li>
-        <strong>{{ tarefa.titulo }}</strong> · {{ tarefa.status.value }}
-        <div>{{ tarefa.descricao }}</div>
-        <form method="post" action="{{ url_for('mudar_status', id=tarefa.id) }}">
-          <select name="status" aria-label="Status">
-            {% for opcao in opcoes %}
-              <option value="{{ opcao.name }}" {% if opcao == tarefa.status %}selected{% endif %}>{{ opcao.value }}</option>
-            {% endfor %}
-          </select>
-          <button type="submit">Alterar status</button>
-        </form>
-        <p><a href="{{ url_for('editar', id=tarefa.id) }}">Editar</a></p>
-        <form method="post" action="{{ url_for('excluir', id=tarefa.id) }}"
-              onsubmit="return confirm('Excluir esta tarefa?')">
-          <button type="submit">Excluir</button>
-        </form>
-      </li>
-    {% else %}
-      <li>Nenhuma tarefa cadastrada.</li>
-    {% endfor %}
-  </ul>
+    <div class="quadro">
+      {% for coluna in opcoes %}
+        <section class="coluna {{ coluna.name }}">
+          <h2>{{ coluna.value }} <span>{{ contagem[coluna] }}</span></h2>
+          {% for tarefa in tarefas if tarefa.status == coluna %}
+            <article class="cartao">
+              <strong>{{ tarefa.titulo }}</strong>
+              <p>{{ tarefa.descricao }}</p>
+              <form method="post" action="{{ url_for('mudar_status', id=tarefa.id) }}">
+                <select name="status" aria-label="Status">
+                  {% for opcao in opcoes %}
+                    <option value="{{ opcao.name }}" {% if opcao == tarefa.status %}selected{% endif %}>{{ opcao.value }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">Alterar status</button>
+              </form>
+              <a href="{{ url_for('editar', id=tarefa.id) }}">Editar</a>
+              <form method="post" action="{{ url_for('excluir', id=tarefa.id) }}"
+                    onsubmit="return confirm('Excluir esta tarefa?')">
+                <button class="excluir" type="submit">Excluir</button>
+              </form>
+            </article>
+          {% else %}
+            <p class="vazio">Nenhuma tarefa.</p>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </main>
 </body>
 </html>
