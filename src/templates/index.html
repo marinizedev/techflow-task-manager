@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechFlow Task Manager</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    input, textarea, button { width: 100%; box-sizing: border-box; padding: .6rem; margin-bottom: .6rem; font: inherit; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    li { border: 1px solid #ddd; border-radius: 6px; padding: .8rem; margin-bottom: .6rem; list-style: none; }
+    ul { padding: 0; }
+    .erro { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>TechFlow Task Manager</h1>
+
+  {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('cadastrar') }}">
+    <input name="titulo" placeholder="Título da tarefa" aria-label="Título" required>
+    <textarea name="descricao" placeholder="Descrição (opcional)" aria-label="Descrição"></textarea>
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <h2>Tarefas</h2>
+  <ul>
+    {% for tarefa in tarefas %}
+      <li>
+        <strong>{{ tarefa.titulo }}</strong> · {{ tarefa.status.value }}
+        <div>{{ tarefa.descricao }}</div>
+      </li>
+    {% else %}
+      <li>Nenhuma tarefa cadastrada.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
