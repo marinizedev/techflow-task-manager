@@ -2,7 +2,7 @@
 
 Sistema web de gerenciamento de tarefas, desenvolvido como projeto da disciplina de Engenharia de Software do curso de Análise e Desenvolvimento de Sistemas (UniFECAF).
 
-> **Status:** em desenvolvimento
+> **Status:** concluído
 
 ## Contexto
 
