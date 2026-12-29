@@ -7,6 +7,7 @@ class Tarefa {
   - titulo: str
   - descricao: str
   - status: StatusTarefa
+  - prioridade: Prioridade
   - criada_em: datetime
   + validar(): void
   + alterar_status(novo: StatusTarefa): void
@@ -16,6 +17,13 @@ enum StatusTarefa {
   A_FAZER
   EM_PROGRESSO
   CONCLUIDO
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+  CRITICA
 }
 
 class TarefaRepository {
@@ -29,5 +37,6 @@ class TarefaRepository {
 }
 
 Tarefa --> "1" StatusTarefa : possui
+Tarefa --> "1" Prioridade : possui
 TarefaRepository ..> Tarefa : gerencia
 @enduml

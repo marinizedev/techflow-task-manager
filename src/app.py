@@ -2,7 +2,7 @@
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from models import StatusTarefa, Tarefa
+from models import Prioridade, StatusTarefa, Tarefa
 from repository import TarefaRepository
 
 
@@ -11,12 +11,20 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
     app = Flask(__name__)
     repositorio = TarefaRepository(caminho_banco)
 
+    def ler_prioridade() -> Prioridade:
+        """Converte o campo do formulário, recusando valores inválidos."""
+        nome = request.form.get("prioridade", "MEDIA")
+        if nome not in Prioridade.__members__:
+            abort(400)
+        return Prioridade[nome]
+
     def dados_da_pagina():
         """Reúne o que a página inicial precisa exibir."""
         return {
             "tarefas": repositorio.listar(),
             "contagem": repositorio.contar_por_status(),
             "opcoes": list(StatusTarefa),
+            "prioridades": list(Prioridade),
         }
 
     @app.get("/")
@@ -28,6 +36,7 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
         tarefa = Tarefa(
             titulo=request.form.get("titulo", ""),
             descricao=request.form.get("descricao", "").strip(),
+            prioridade=ler_prioridade(),
         )
         try:
             repositorio.criar(tarefa)
@@ -46,15 +55,21 @@ def criar_app(caminho_banco: str = "tarefas.db") -> Flask:
         if tarefa is None:
             abort(404)
         if request.method == "GET":
-            return render_template("editar.html", tarefa=tarefa)
+            return render_template(
+                "editar.html", tarefa=tarefa, prioridades=list(Prioridade)
+            )
 
         tarefa.titulo = request.form.get("titulo", "")
         tarefa.descricao = request.form.get("descricao", "").strip()
+        tarefa.prioridade = ler_prioridade()
         try:
             repositorio.atualizar(tarefa)
         except ValueError as erro:
             return render_template(
-                "editar.html", tarefa=tarefa, erro=str(erro)
+                "editar.html",
+                tarefa=tarefa,
+                prioridades=list(Prioridade),
+                erro=str(erro),
             ), 400
         return redirect(url_for("listar"))
 

@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime
 
-from models import StatusTarefa, Tarefa
+from models import Prioridade, StatusTarefa, Tarefa
 
 
 class TarefaRepository:
@@ -33,40 +33,55 @@ class TarefaRepository:
             """
         )
 
+        self._migrar()
+
+    def _migrar(self) -> None:
+        """Adiciona a prioridade a bancos criados antes da mudança."""
+        colunas, _ = self._executar("PRAGMA table_info(tarefas)")
+        if "prioridade" not in [coluna[1] for coluna in colunas]:
+            self._executar(
+                "ALTER TABLE tarefas "
+                "ADD COLUMN prioridade TEXT NOT NULL DEFAULT 'MEDIA'"
+            )
+
     @staticmethod
     def _montar(linha: tuple) -> Tarefa:
         """Converte uma linha do banco em um objeto Tarefa."""
-        id_, titulo, descricao, status, criada_em = linha
+        id_, titulo, descricao, status, criada_em, prioridade = linha
         return Tarefa(
             id=id_,
             titulo=titulo,
             descricao=descricao,
             status=StatusTarefa[status],
             criada_em=datetime.fromisoformat(criada_em),
+            prioridade=Prioridade[prioridade],
         )
 
     def criar(self, tarefa: Tarefa) -> int:
         tarefa.validar()
         _, novo_id = self._executar(
-            "INSERT INTO tarefas (titulo, descricao, status, criada_em) "
-            "VALUES (?, ?, ?, ?)",
+            "INSERT INTO tarefas (titulo, descricao, status, criada_em, prioridade) "
+            "VALUES (?, ?, ?, ?, ?)",
             (tarefa.titulo.strip(), tarefa.descricao,
-             tarefa.status.name, tarefa.criada_em.isoformat()),
+             tarefa.status.name, tarefa.criada_em.isoformat(),
+             tarefa.prioridade.name),
         )
         tarefa.id = novo_id
         return novo_id
 
     def listar(self) -> list:
         linhas, _ = self._executar(
-            "SELECT id, titulo, descricao, status, criada_em "
+            "SELECT id, titulo, descricao, status, criada_em, prioridade "
             "FROM tarefas ORDER BY id"
         )
-        return [self._montar(linha) for linha in linhas]
+        tarefas = [self._montar(linha) for linha in linhas]
+        # As mais urgentes primeiro; empate mantém a ordem de cadastro
+        return sorted(tarefas, key=lambda t: -t.prioridade.value)
 
     def buscar_por_id(self, id: int):
         """Retorna a tarefa ou None, caso não exista."""
         linhas, _ = self._executar(
-            "SELECT id, titulo, descricao, status, criada_em "
+            "SELECT id, titulo, descricao, status, criada_em, prioridade "
             "FROM tarefas WHERE id = ?",
             (id,),
         )
@@ -75,10 +90,11 @@ class TarefaRepository:
     def atualizar(self, tarefa: Tarefa) -> None:
         tarefa.validar()
         self._executar(
-            "UPDATE tarefas SET titulo = ?, descricao = ?, status = ? "
-            "WHERE id = ?",
+            "UPDATE tarefas SET titulo = ?, descricao = ?, status = ?, "
+            "prioridade = ? WHERE id = ?",
             (tarefa.titulo.strip(), tarefa.descricao,
-             tarefa.status.name, tarefa.id),
+             tarefa.status.name,
+             tarefa.prioridade.name, tarefa.id),
         )
 
     def excluir(self, id: int) -> None:

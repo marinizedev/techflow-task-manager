@@ -15,6 +15,11 @@
       <h2>Editar tarefa</h2>
       <input name="titulo" value="{{ tarefa.titulo }}" aria-label="Título" required>
       <textarea name="descricao" aria-label="Descrição">{{ tarefa.descricao }}</textarea>
+      <select name="prioridade" aria-label="Prioridade">
+        {% for p in prioridades %}
+          <option value="{{ p.name }}" {% if p.name == tarefa.prioridade.name %}selected{% endif %}>Prioridade: {{ p.rotulo }}</option>
+        {% endfor %}
+      </select>
       <button type="submit">Salvar</button>
       <a href="{{ url_for('listar') }}">Cancelar</a>
     </form>

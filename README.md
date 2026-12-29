@@ -19,6 +19,20 @@ Oferecer um sistema simples para registrar tarefas, acompanhar o andamento de ca
 - Exibir a quantidade de tarefas em cada status
 - Validar os dados informados (ex.: título obrigatório)
 
+## Mudança de escopo
+
+**Solicitação:** a startup de logística pediu a priorização de tarefas críticas, como entregas com prazo curto.
+
+**Justificativa:** sem prioridade, tarefas urgentes ficavam misturadas às comuns, com risco de atraso.
+
+**O que mudou:**
+
+- Cada tarefa tem prioridade Baixa, Média (padrão), Alta ou Crítica
+- As mais urgentes aparecem primeiro em cada coluna
+- Tarefas já cadastradas receberam prioridade Média, sem perda de dados
+
+A mudança foi registrada como um novo card no Kanban antes da implementação.
+
 ## Metodologia
 
 O projeto adota o **Kanban**, adequado a um desenvolvimento individual por permitir um fluxo contínuo e visual, sem papéis ou ciclos fixos.
@@ -53,8 +67,6 @@ techflow-task-manager/
 
 ## Como executar
 
-> As instruções abaixo passam a valer quando a primeira versão do sistema for publicada.
-
 ```bash
 git clone https://github.com/marinizedev/techflow-task-manager.git
 cd techflow-task-manager
@@ -67,6 +79,16 @@ python src/app.py
 ```
 
 Depois, acesse `http://127.0.0.1:5000`.
+
+## Testes e qualidade
+
+```bash
+pip install -r requirements-dev.txt
+ruff check src tests
+pytest -v
+```
+
+O GitHub Actions executa essas verificações a cada push na branch `main`.
 
 ## Autora
 

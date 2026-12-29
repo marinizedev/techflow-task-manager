@@ -362,3 +362,18 @@ button.excluir {
   /* Áreas de toque maiores sem transformar ações em faixas largas. */
   .cartao a, .cartao button.excluir { min-height: 44px; }
 }
+
+/* PRIORIDADE */
+.prioridade {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #475569;
+  background: #eef2f7;
+}
+.prioridade.MEDIA { color: #1d4ed8; background: #dbeafe; }
+.prioridade.ALTA { color: #92400e; background: #fef3c7; }
+.prioridade.CRITICA { color: #fff; background: #b4233d; }

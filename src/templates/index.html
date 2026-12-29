@@ -14,6 +14,11 @@
     <form class="painel" method="post" action="{{ url_for('cadastrar') }}">
       <input name="titulo" placeholder="Título da tarefa" aria-label="Título" required>
       <textarea name="descricao" placeholder="Descrição (opcional)" aria-label="Descrição"></textarea>
+      <select name="prioridade" aria-label="Prioridade">
+        {% for p in prioridades %}
+          <option value="{{ p.name }}" {% if p.name == 'MEDIA' %}selected{% endif %}>Prioridade: {{ p.rotulo }}</option>
+        {% endfor %}
+      </select>
       <button type="submit">Cadastrar</button>
     </form>
 
@@ -24,6 +29,7 @@
           {% for tarefa in tarefas if tarefa.status == coluna %}
             <article class="cartao">
               <strong>{{ tarefa.titulo }}</strong>
+              <span class="prioridade {{ tarefa.prioridade.name }}">{{ tarefa.prioridade.rotulo }}</span>
               <p>{{ tarefa.descricao }}</p>
               <form method="post" action="{{ url_for('mudar_status', id=tarefa.id) }}">
                 <select name="status" aria-label="Status">

@@ -1,9 +1,12 @@
 """Testes automatizados do TechFlow Task Manager."""
 
+import sqlite3
+from contextlib import closing
+
 import pytest
 
 from app import criar_app
-from models import StatusTarefa, Tarefa
+from models import Prioridade, StatusTarefa, Tarefa
 from repository import TarefaRepository
 
 
@@ -80,3 +83,33 @@ def test_excluir_tarefa(cliente, repositorio):
     novo_id = repositorio.criar(Tarefa(titulo="A"))
     cliente.post(f"/tarefas/{novo_id}/excluir")
     assert repositorio.buscar_por_id(novo_id) is None
+
+
+def test_tarefas_criticas_aparecem_primeiro(repositorio):
+    repositorio.criar(Tarefa(titulo="Comum", prioridade=Prioridade.BAIXA))
+    repositorio.criar(Tarefa(titulo="Urgente", prioridade=Prioridade.CRITICA))
+    assert [t.titulo for t in repositorio.listar()] == ["Urgente", "Comum"]
+
+
+def test_cadastro_com_prioridade(cliente, repositorio):
+    cliente.post("/tarefas", data={"titulo": "A", "prioridade": "ALTA"})
+    assert repositorio.listar()[0].prioridade == Prioridade.ALTA
+
+
+def test_prioridade_invalida(cliente):
+    resposta = cliente.post("/tarefas", data={"titulo": "A", "prioridade": "X"})
+    assert resposta.status_code == 400
+
+
+def test_banco_antigo_recebe_prioridade(caminho_banco):
+    with closing(sqlite3.connect(caminho_banco)) as conexao, conexao:
+        conexao.execute(
+            "CREATE TABLE tarefas (id INTEGER PRIMARY KEY, titulo TEXT, "
+            "descricao TEXT, status TEXT, criada_em TEXT)"
+        )
+        conexao.execute(
+            "INSERT INTO tarefas VALUES "
+            "(1, 'Antiga', '', 'A_FAZER', '2026-12-28T10:00:00')"
+        )
+    tarefa = TarefaRepository(caminho_banco).buscar_por_id(1)
+    assert tarefa.prioridade == Prioridade.MEDIA
